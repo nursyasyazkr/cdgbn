@@ -134,7 +134,7 @@
     }
   body {
   @apply bg-background text-foreground;
-  background-image: url("./rowletbg.png");
+  background-image: url("/rowletbg.png");
   background-size: cover;
   background-position: center;
   background-attachment: fixed;
