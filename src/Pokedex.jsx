@@ -4,23 +4,30 @@ import Header from "./Header.jsx"
 import Footer from "./Footer.jsx"
 import Section from "./Section.jsx"
 import rowletIcon from "./rowletIcon.js"
+import { typeNames } from "./pokemonApi.js"
 
-const pokemonTypes = ["Bug", "Electric", "Fire", "Flying", "Grass", "Normal", "Water"]
+const pokemonTypes = typeNames.map(name => name[0].toUpperCase() + name.slice(1))
 const fieldClass = "w-full rounded-lg border-2 border-rowlet-tan bg-white px-3 py-2 text-rowlet-bark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rowlet-orange"
+const pageButtonClass = "cursor-pointer rounded-lg border-2 border-rowlet-orange bg-white px-4 py-2 text-sm font-semibold text-rowlet-orange enabled:hover:bg-rowlet-peach disabled:cursor-default disabled:opacity-50"
 
 export default function Pokedex({ children, Details, teamIds, onTeamToggle, teamSummary, captainId, teamLocked, search, setSearch, roster, selectedType, setSelectedType }) {
   const [openPokemonId, setOpenPokemonId] = useState(null)
+  const [page, setPage] = useState(1)
 
   const searchText = search.trim().toLowerCase()
   const matchingPokemon = roster.filter(pokemon => {
     const matchesSearch = pokemon.name.toLowerCase().includes(searchText)
-    const matchesType = selectedType === "" || pokemon.type.split(" / ").includes(selectedType)
+    const matchesType = selectedType === "" || (pokemon.type ?? "").split(" / ").includes(selectedType)
     return matchesSearch && matchesType
   })
 
+  
+  const visiblePokemon = matchingPokemon.slice((page - 1) * 12, page * 12)
+  const totalPages = Math.ceil(matchingPokemon.length / 12) 
   function clearFilters() {
     setSearch("")
     setSelectedType("")
+    setPage(1)
   }
 
   return (
@@ -34,7 +41,10 @@ export default function Pokedex({ children, Details, teamIds, onTeamToggle, team
                 type="search"
                 className={fieldClass}
                 value={search}
-                onChange={event => setSearch(event.target.value)}
+                onChange={event => {
+                  setSearch(event.target.value)
+                  setPage(1)
+                }}
               />
             </label>
             <label className="grid gap-1 text-sm font-medium">
@@ -42,7 +52,10 @@ export default function Pokedex({ children, Details, teamIds, onTeamToggle, team
               <select
                 className={fieldClass}
                 value={selectedType}
-                onChange={event => setSelectedType(event.target.value)}
+                onChange={event => {
+                  setSelectedType(event.target.value)
+                  setPage(1)
+                }}
               >
                 <option value="">All Types</option>
                 {pokemonTypes.map(type => (
@@ -65,7 +78,7 @@ export default function Pokedex({ children, Details, teamIds, onTeamToggle, team
             </p>
           ) : (
             <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2 md:grid-cols-3 md:gap-4">
-              {matchingPokemon.map(pokemon => (
+              {visiblePokemon.map(pokemon => (
                 <PokemonCard
                   key={pokemon.id}
                   pokemon={pokemon}
@@ -80,6 +93,11 @@ export default function Pokedex({ children, Details, teamIds, onTeamToggle, team
               ))}
             </div>
           )}
+        <nav aria-label="Pages" className="flex items-center justify-center gap-4">
+          <button type="button" className={pageButtonClass} disabled={page <= 1} onClick={() => setPage(page-1)}>Previous</button>
+          <span>Page {page} of {totalPages}</span>
+          <button type="button" className={pageButtonClass} disabled={page >= totalPages} onClick={() => setPage(page+1)}>Next</button>
+        </nav>
         </Section>
       </div>
       {children}

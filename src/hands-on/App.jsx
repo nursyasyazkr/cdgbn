@@ -10,7 +10,7 @@ import TrainerNote from "./TrainerNote.jsx"
 import TeamSummary from "./TeamSummary.jsx"
 import pokemonList from "../pokemonList.js"
 import useTeam from "./useTeam.js"
-import { fetchPokemonList } from "../pokemonApi.js"
+import { fetchPokemonList, fetchAllTypes } from "../pokemonApi.js"
 
 
 export default function App() {
@@ -27,11 +27,13 @@ export default function App() {
   async function loadRoster() {
     const data = await fetchPokemonList()
     setRoster(data)
+    const typesById = await fetchAllTypes()
+    setRoster(data.map(pokemon => ({ ...pokemon, type: typesById[pokemon.id] })))
     }
     loadRoster()
   }, [])
 
-  const members = teamIds.map(id => roster.find(pokemon => pokemon.id === id))
+  const members = teamIds.map(id => roster.find(pokemon => pokemon.id === id)).filter(pokemon => pokemon !== undefined)
   const pendingPokemon = roster.find(pokemon => pokemon.id === pendingId)
 
   const homePage = (
