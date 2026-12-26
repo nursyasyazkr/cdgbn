@@ -47,11 +47,38 @@ export default function PokemonDetails({ id }) {
 
   if (!data) return <p role="status" className="text-sm text-slate-600">Loading Pokémon details…</p>
 
+  let total = 0
+  for (const entry of data.stats) {
+    total += entry.base_stat
+  }
+
   return (
-    <dl className="grid grid-cols-2 gap-2 rounded-md bg-slate-100 p-3 text-sm">
-      <div><dt className="font-medium">Height</dt><dd>{data.height / 10} m</dd></div>
-      <div><dt className="font-medium">Weight</dt><dd>{data.weight / 10} kg</dd></div>
-      <div><dt className="font-medium">Primary type</dt><dd>{data.types[0].type.name}</dd></div>
-    </dl>
+    <div className="space-y-4">
+      <dl className="grid grid-cols-2 gap-2 rounded-md bg-slate-100 p-3 text-sm">
+        <div><dt className="font-medium">Height</dt><dd>{data.height / 10} m</dd></div>
+        <div><dt className="font-medium">Weight</dt><dd>{data.weight / 10} kg</dd></div>
+        <div><dt className="font-medium">Primary type</dt><dd>{data.types[0].type.name}</dd></div>
+        <div><dt className="font-medium">Abilities</dt><dd>{data.abilities.map(entry => entry.ability.name).join(", ")}</dd></div>
+      </dl>
+
+      <section className="space-y-2 text-sm">
+        <h2 className="text-lg font-semibold">Base stats</h2>
+        {data.stats.map(entry => (
+          <div key={entry.stat.name}>
+            <p className="flex justify-between">
+              <span className="capitalize">{entry.stat.name.replace("-", " ")}</span>
+              <span>{entry.base_stat}</span>
+            </p>
+            <div aria-hidden="true" className="h-2 rounded-full bg-slate-200">
+              <div
+                className="h-2 rounded-full bg-rowlet-orange"
+                style={{ width: `${entry.base_stat / 255 * 100}%` }}
+              />
+            </div>
+          </div>
+        ))}
+        <p className="flex justify-between font-semibold"><span>Total</span><span>{total}</span></p>
+      </section>
+    </div>
   )
 }

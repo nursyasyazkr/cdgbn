@@ -146,3 +146,29 @@
   }
 }
 
+.dark {
+  --color-white: #2a1f16;
+  --color-rowlet-cream: #33271c;
+  --color-rowlet-tan: #5a4632;
+  --color-rowlet-bark: #f6e9d8;
+  --color-rowlet-leaf: #9bd49f;
+  --color-rowlet-mint: #22332a;
+  --color-rowlet-orange: #f0985a;
+  --color-rowlet-peach: #46301f;
+  --color-slate-100: #3a2d22;
+  --color-slate-200: #544332;
+  --color-slate-600: #d6c7b5;
+  --color-red-700: #ff9c8f;
+  --color-emerald-50: #22332a;
+  --color-emerald-200: #3f5f4b;
+  --color-emerald-900: #9bd49f;
+  --color-slate-50: #33271c;
+  --color-slate-300: #6b563f;
+  --color-slate-700: #e6d8c6;
+  --color-slate-800: #f0e4d4;
+  --color-slate-900: #f6e9d8;
+}
+
+.dark body {
+  background-image: linear-gradient(rgb(20 14 10 / 85%), rgb(20 14 10 / 85%)), url("/rowletbg.png");
+}

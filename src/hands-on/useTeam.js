@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react"
 
 const TEAM_KEY = "pokedex-team-v1"
-export const TEAM_LIMIT = 3
+export const TEAM_LIMIT = 6
 const emptyTeam = { teamIds: [], captainId: null, pendingId: null }
 
 function isPokemonId(id) {

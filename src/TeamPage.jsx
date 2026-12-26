@@ -2,7 +2,7 @@ import { Link } from "react-router"
 
 export default function TeamPage({ members, captainId, onRemove, teamLocked }) {
   return (
-    <main className="mx-auto max-w-4xl space-y-4 px-4 py-8 text-rowlet-bark sm:px-6">
+    <main className="mx-auto max-w-4xl space-y-4 px-4 py-8 text-rowlet-bark sm:px-6"> <title>Team | Pokédex</title>
       <h1 className="text-4xl">Your team</h1>
 
       {members.length === 0 ? (

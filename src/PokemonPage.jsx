@@ -1,7 +1,7 @@
 import { Link, useLocation, useParams } from "react-router"
 import PokemonDetails from "./PokemonDetails.jsx"
 
-export default function PokemonPage({ roster }) {
+export default function PokemonPage({ roster, teamIds, onTeamToggle, teamLocked }) {
   const { id } = useParams()
   const location = useLocation()
   const pokemon = roster.find((item) => String(item.id) === id)
@@ -14,7 +14,7 @@ export default function PokemonPage({ roster }) {
   const previous = roster[index - 1]
   const next = roster[index + 1]
   return (
-    <main className="mx-auto max-w-4xl px-4 py-8 text-rowlet-bark sm:px-6">
+    <main className="mx-auto max-w-4xl px-4 py-8 text-rowlet-bark sm:px-6"> <title>{`${pokemon.name} | Pokédex`}</title>
       <Link
         to="/"
         className="inline-block rounded-lg bg-rowlet-orange px-4 py-2 text-sm text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rowlet-orange"
@@ -48,6 +48,14 @@ export default function PokemonPage({ roster }) {
           <h1 className="text-4xl">{pokemon.name}</h1>
           <p>{pokemon.description}</p>
 
+          <button
+            type="button"
+            disabled={teamLocked || (teamIds.length >= 6 && !teamIds.includes(pokemon.id))}
+            onClick={() => onTeamToggle(pokemon.id)}
+            className="cursor-pointer rounded-lg bg-rowlet-orange px-4 py-2 text-sm font-semibold text-white disabled:cursor-default disabled:opacity-50"
+          >
+            {teamIds.includes(pokemon.id) ? "Remove from team" : teamIds.length >= 6 ? "Team is full" : "Add to team"}
+          </button>
           <PokemonDetails key={pokemon.id} id={pokemon.id} />
         </div>
       </article>

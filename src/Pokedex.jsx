@@ -13,15 +13,20 @@ const pageButtonClass = "cursor-pointer rounded-lg border-2 border-rowlet-orange
 export default function Pokedex({ children, Details, teamIds, onTeamToggle, teamSummary, captainId, teamLocked, search, setSearch, roster, selectedType, setSelectedType }) {
   const [openPokemonId, setOpenPokemonId] = useState(null)
   const [page, setPage] = useState(1)
+  const [sortBy, setSortBy] = useState("number")
 
   const searchText = search.trim().toLowerCase()
   const matchingPokemon = roster.filter(pokemon => {
-    const matchesSearch = pokemon.name.toLowerCase().includes(searchText)
+    const matchesSearch = pokemon.name.toLowerCase().includes(searchText) || String(pokemon.id) === searchText
     const matchesType = selectedType === "" || (pokemon.type ?? "").split(" / ").includes(selectedType)
     return matchesSearch && matchesType
   })
 
-  
+  if (sortBy === "name") {
+  matchingPokemon.sort((a, b) => a.name.localeCompare(b.name))
+  } else {
+    matchingPokemon.sort((a, b) => a.id - b.id)
+  }
   const visiblePokemon = matchingPokemon.slice((page - 1) * 12, page * 12)
   const totalPages = Math.ceil(matchingPokemon.length / 12) 
   function clearFilters() {
@@ -31,12 +36,12 @@ export default function Pokedex({ children, Details, teamIds, onTeamToggle, team
   }
 
   return (
-    <main className="mx-auto max-w-5xl space-y-5 px-4 py-4 text-rowlet-bark sm:px-6">      <Header />
+    <main className="mx-auto max-w-5xl space-y-5 px-4 py-4 text-rowlet-bark sm:px-6"> <title>Field guide | Pokédex</title> <Header />
       <div id="roster">
         <Section title="Pokémon Roster">
-          <div className="grid gap-3 sm:grid-cols-[2fr_1fr_auto] sm:items-end">
+          <div className="grid gap-3 sm:grid-cols-[2fr_1fr_1fr_auto] sm:items-end">
             <label className="grid gap-1 text-sm font-medium">
-              Search by name
+              Search by name or number
               <input
                 type="search"
                 className={fieldClass}
@@ -61,6 +66,20 @@ export default function Pokedex({ children, Details, teamIds, onTeamToggle, team
                 {pokemonTypes.map(type => (
                   <option key={type} value={type}>{type}</option>
                 ))}
+              </select>
+            </label>
+            <label className="grid gap-1 text-sm font-medium">
+              Sort by
+              <select
+                className={fieldClass}
+                value={sortBy}
+                onChange={event => {
+                  setSortBy(event.target.value)
+                  setPage(1)
+                }}
+              >
+                <option value="number">Number</option>
+                <option value="name">Name</option>
               </select>
             </label>
             <button type="button" className="rounded-lg border-2 border-rowlet-orange bg-white px-4 py-2 text-sm font-semibold text-rowlet-orange hover:bg-rowlet-peach" onClick={clearFilters}>
