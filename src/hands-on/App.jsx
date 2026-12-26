@@ -78,8 +78,7 @@ export default function App() {
       }
     >
       <Section title="Pokémon Field Notebook">
-        <TrainerNote />
-      </Section>
+        <TrainerNote roster={roster} members={members} />      </Section>
     </Pokedex>
   )
 

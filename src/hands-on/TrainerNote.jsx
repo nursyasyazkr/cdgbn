@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react"
-import pokemonList from "../pokemonList.js"
 
 const emptyDraft = { pokemonId: "", title: "", text: "" }
 const NOTES_KEY = "pokedex-notes-v1"
@@ -15,8 +14,7 @@ function readNotes() {
     const validNotes = saved.every(note =>
       note &&
       Number.isSafeInteger(note.id) && note.id > 0 &&
-      pokemonList.some(pokemon => pokemon.id === note.pokemonId) &&
-      typeof note.title === "string" &&
+      Number.isInteger(note.pokemonId) && note.pokemonId >= 1 && note.pokemonId <= 1025 &&      typeof note.title === "string" &&
       typeof note.text === "string"
     )
     const uniqueIds = validNotes && new Set(saved.map(note => note.id)).size === saved.length
@@ -26,7 +24,7 @@ function readNotes() {
   }
 }
 
-export default function TrainerNote() {
+export default function TrainerNote({ roster, members }) {
   const [draft, setDraft] = useState(emptyDraft)
   const [notes, setNotes] = useState(readNotes)
   const [errors, setErrors] = useState({})
@@ -43,6 +41,10 @@ export default function TrainerNote() {
       // Keep the notebook usable when browser storage is unavailable.
     }
   }, [notes])
+
+  const choices = roster.filter(pokemon =>
+  members.includes(pokemon) || pokemon.id === Number(draft.pokemonId)
+  )
 
   const noteLength = draft.text.trim().length
   const visibleNotes = notes.filter(note =>
@@ -131,7 +133,7 @@ export default function TrainerNote() {
               aria-describedby={errors.pokemonId ? "notebook-pokemon-error" : undefined}
             >
               <option value="">Choose a Pokémon</option>
-              {pokemonList.map(pokemon => (
+              {choices.map(pokemon => (
                 <option key={pokemon.id} value={pokemon.id}>{pokemon.name}</option>
               ))}
             </select>
@@ -196,8 +198,8 @@ export default function TrainerNote() {
               onChange={event => setPokemonFilter(event.target.value)}
             >
               <option value="">All Pokémon</option>
-              {pokemonList.map(pokemon => (
-                <option key={pokemon.id} value={pokemon.id}>{pokemon.name}</option>
+              {roster.filter(pokemon => notes.some(note => note.pokemonId === pokemon.id)).map(pokemon => (
+              <option key={pokemon.id} value={pokemon.id}>{pokemon.name}</option>
               ))}
             </select>
           </label>
@@ -218,12 +220,12 @@ export default function TrainerNote() {
         )}
 
         {visibleNotes.map(note => {
-          const pokemon = pokemonList.find(pokemon => pokemon.id === note.pokemonId)
+          const pokemon = roster.find(pokemon => pokemon.id === note.pokemonId)
 
           return (
             <article key={note.id} className="space-y-3 rounded-xl border border-slate-200 bg-white p-4">
               <div>
-                <p className="text-sm font-medium text-emerald-800">{pokemon.name}</p>
+                <p className="text-sm font-medium text-emerald-800">{pokemon?.name ?? "Loading..."}</p>
                 <h4 className="wrap-anywhere font-semibold">{note.title}</h4>
               </div>
               <p className="wrap-anywhere whitespace-pre-wrap text-slate-700">{note.text}</p>
