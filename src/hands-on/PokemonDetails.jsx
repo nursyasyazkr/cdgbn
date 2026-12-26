@@ -16,7 +16,6 @@ function readFacts(storageKey) {
       return saved
     }
   } catch {
-    // Missing or unreadable storage works like an empty cache.
   }
   return null
 }

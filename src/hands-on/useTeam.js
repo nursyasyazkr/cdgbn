@@ -1,12 +1,11 @@
 import { useEffect, useState } from "react"
-import pokemonList from "../pokemonList.js"
 
 const TEAM_KEY = "pokedex-team-v1"
 export const TEAM_LIMIT = 3
 const emptyTeam = { teamIds: [], captainId: null, pendingId: null }
 
 function isPokemonId(id) {
-  return pokemonList.some(pokemon => pokemon.id === id)
+  return Number.isInteger(id) && id >= 1 && id <= 1025
 }
 
 function readTeam() {

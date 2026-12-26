@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import NavBar from "../NavBar.jsx"
 import TeamPage from "../TeamPage.jsx"
 import { Route, Routes } from "react-router"
@@ -10,6 +10,8 @@ import TrainerNote from "./TrainerNote.jsx"
 import TeamSummary from "./TeamSummary.jsx"
 import pokemonList from "../pokemonList.js"
 import useTeam from "./useTeam.js"
+import { fetchPokemonList } from "../pokemonApi.js"
+
 
 export default function App() {
   const {
@@ -19,14 +21,24 @@ export default function App() {
 
   const [search, setSearch] = useState("")
   const [selectedType, setSelectedType] = useState("")
+  const [roster, setRoster] = useState(pokemonList)
 
-  const members = teamIds.map(id => pokemonList.find(pokemon => pokemon.id === id))
-  const pendingPokemon = pokemonList.find(pokemon => pokemon.id === pendingId)
+  useEffect(() => {
+  async function loadRoster() {
+    const data = await fetchPokemonList()
+    setRoster(data)
+    }
+    loadRoster()
+  }, [])
+
+  const members = teamIds.map(id => roster.find(pokemon => pokemon.id === id))
+  const pendingPokemon = roster.find(pokemon => pokemon.id === pendingId)
 
   const homePage = (
     <Pokedex
       Details={PokemonDetails}
       search={search}
+      roster={roster}
       setSearch={setSearch}
       selectedType={selectedType}
       setSelectedType={setSelectedType}
@@ -62,7 +74,7 @@ export default function App() {
           path="/team"
           element={<TeamPage members={members} captainId={captainId} onRemove={removeMember} teamLocked={pendingId !== null} />}
         />
-        <Route path="/pokemon/:id" element={<PokemonPage roster={pokemonList} />} />
+        <Route path="/pokemon/:id" element={<PokemonPage roster={roster} />} />
         <Route path="*" element={<MissingPage title="Page not found" />} />
       </Routes>
     </>

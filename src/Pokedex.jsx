@@ -3,17 +3,16 @@ import PokemonCard from "./PokemonCard.jsx"
 import Header from "./Header.jsx"
 import Footer from "./Footer.jsx"
 import Section from "./Section.jsx"
-import pokemonList from "./pokemonList.js"
 import rowletIcon from "./rowletIcon.js"
 
 const pokemonTypes = ["Bug", "Electric", "Fire", "Flying", "Grass", "Normal", "Water"]
 const fieldClass = "w-full rounded-lg border-2 border-rowlet-tan bg-white px-3 py-2 text-rowlet-bark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rowlet-orange"
 
-export default function Pokedex({ children, Details, teamIds, onTeamToggle, teamSummary, captainId, teamLocked, search, setSearch, selectedType, setSelectedType }) {
+export default function Pokedex({ children, Details, teamIds, onTeamToggle, teamSummary, captainId, teamLocked, search, setSearch, roster, selectedType, setSelectedType }) {
   const [openPokemonId, setOpenPokemonId] = useState(null)
 
   const searchText = search.trim().toLowerCase()
-  const matchingPokemon = pokemonList.filter(pokemon => {
+  const matchingPokemon = roster.filter(pokemon => {
     const matchesSearch = pokemon.name.toLowerCase().includes(searchText)
     const matchesType = selectedType === "" || pokemon.type.split(" / ").includes(selectedType)
     return matchesSearch && matchesType
